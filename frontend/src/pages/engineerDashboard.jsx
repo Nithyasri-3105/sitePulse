@@ -1,8 +1,14 @@
 
 import { Outlet, useNavigate } from "react-router-dom";
+import API from "../components/api";
 
 function EngineerDashboard() {
   const navigate = useNavigate();
+
+  const checkendpoint=async()=>{
+        const response=await API.get("/api/get");
+        console.log(response.data);
+    }
 
   return (
     <div className="min-h-screen p-6 flex flex-col items-center">
@@ -37,6 +43,8 @@ function EngineerDashboard() {
           className="bg-red-500 text-white font-semibold p-3 rounded-lg">
           Logout
         </button>
+
+        {/*<button onClick={checkendpoint}>button</button>*/}
 
       </div>
 
