@@ -14,7 +14,7 @@ function EngineerDashboard() {
     <div className="min-h-screen p-6 flex flex-col items-center">
 
       <h2 className="text-3xl font-bold text-blue-700 text-center mb-8">
-        Engineer Dashboard
+        Engineerdashboard
       </h2>
 
       <div className="flex justify-center items-center  gap-4  mb-8">
