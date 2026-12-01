@@ -19,12 +19,9 @@ function Login() {
       [e.target.name]: e.target.value
     });
   }
-
   function handleSubmit(e) {
     e.preventDefault();
-
     const registerdata = location.state;
-
     console.log("Register data:", registerdata);
     console.log("Login data:", logindata);
 
