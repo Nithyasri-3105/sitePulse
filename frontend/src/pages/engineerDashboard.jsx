@@ -1,15 +1,31 @@
 
 import { Outlet, useNavigate } from "react-router-dom";
 import API from "../components/api";
+import { useEffect, useState } from "react";
 
 function EngineerDashboard() {
-  const navigate = useNavigate();
+const navigate = useNavigate();
+    const [clientdata, setClientdata] = useState([]);
 
-  const checkendpoint=async()=>{
-        const response=await API.get("/api/get");
-        console.log(response.data);
-    }
+    useEffect(() => {
+        const getdata = async () => {
+            try {
+                const response = await API.get("/api/users/getclients");
 
+                if (response.data.success === true) {
+                    setClientdata(response.data.data);
+                }
+                else {
+                    console.log(response.data.message);
+                }
+            }
+            catch (error) {
+                console.error(error.response.data);
+            }
+        };
+
+        getdata();
+    }, []);
   return (
     <div className="min-h-screen p-6 flex flex-col items-center">
 
@@ -47,6 +63,42 @@ function EngineerDashboard() {
         {/*<button onClick={checkendpoint}>button</button>*/}
 
       </div>
+
+
+      <div className="bg-white p-6 rounded-lg w-full max-w-5xl mb-8">
+
+                <h3 className="text-2xl font-bold text-blue-700 mb-4">
+                    Client Details
+                </h3>
+
+                <table className="w-full border-collapse border">
+
+                    <thead>
+                        <tr>
+                            <th className="border p-2">S.No</th>
+                            <th className="border p-2">User ID</th>
+                            <th className="border p-2">Name</th>
+                            <th className="border p-2">Email</th>
+                            <th className="border p-2">Role</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {clientdata.map((client, index) => (
+                            <tr key={client._id}>
+                                <td className="border p-2">{index + 1}</td>
+                                <td className="border p-2">{client._id}</td>
+                                <td className="border p-2">{client.name}</td>
+                                <td className="border p-2">{client.email}</td>
+                                <td className="border p-2">{client.role}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+
+                </table>
+
+            </div>
+
 
       <div className="bg-white p-6 rounded-lg  w-full max-w-5xl">
         <Outlet />

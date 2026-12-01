@@ -69,7 +69,7 @@ function Register() {
         <p className="text-red-500 text-sm">{errors.password?.message}</p>
         <br />
 
-        <label htmlFor="Password" className="text-lg font-semibold">
+      {/*  <label htmlFor="Password" className="text-lg font-semibold">
           Confirm Password :
         </label>
 
@@ -79,6 +79,7 @@ function Register() {
 
         <p className="text-red-500 text-sm">{errors.confirmPassword?.message}</p>
         <br />
+        */}
 
         <label htmlFor="role" className="text-lg font-semibold">
           Role :

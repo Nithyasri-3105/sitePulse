@@ -1,13 +1,14 @@
 
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import API from "../components/api";
 
 function Login() {
 
   const [logindata, setLogindata] = useState({
     email: "",
     password: "",
-    role: ""
+    role:""
   });
 
   const navigate = useNavigate();
@@ -19,37 +20,32 @@ function Login() {
       [e.target.name]: e.target.value
     });
   }
-  function handleSubmit(e) {
-    e.preventDefault();
-    const registerdata = location.state;
-    console.log("Register data:", registerdata);
-    console.log("Login data:", logindata);
+   const handleSubmit = async (e) => {
+        e.preventDefault();
 
-    if (!registerdata) {
-      alert("Please register first");
-      return;
-    }
+        try {
+            const response = await API.post("/api/users/login", logindata);
 
-    if (
-      logindata.email === registerdata.email &&
-      logindata.password === registerdata.password &&
-      logindata.role === registerdata.role
-    ) {
-      console.log("Login success");
-      alert("Login Successful");
+            if (response.data.success === true) {
 
-      if (logindata.role === "Engineer") {
-        navigate("/engineer/dashboard");
-      } else if (logindata.role === "Client") {
-        navigate("/client/dashboard");
-      }
+              //  alert("Login successful");
 
-    } else {
-      console.log("Login failed");
-      alert("Invalid Email, Password or Role");
-    }
-  }
-
+                if (response.data.user.role === "Engineer") {
+                    navigate("/engineer/dashboard", {
+                        state: response.data.user
+                    });
+                }
+                else if (response.data.user.role === "Client") {
+                    navigate("/client/dashboard", {
+                        state: response.data.user
+                    });
+                }
+            }
+        }
+        catch (error) {
+            console.log(error.response.data);
+        }
+    };
   return (
     <div className="flex justify-center items-center min-h-screen bg-gray-100">
 
