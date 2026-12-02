@@ -132,5 +132,4 @@ const getClients = async (req, res) => {
         });
     }
 };
-
 module.exports = { registerUser,loginUser ,getClients};

@@ -11,7 +11,6 @@ function Register() {
   const { register, handleSubmit, formState: { errors }} = useForm({
     resolver: zodResolver(registerschema)
   });
-
   const onSubmit=async(data)=> {
     console.log(data);
     try{
@@ -25,7 +24,6 @@ function Register() {
       console.log(error.response.data);
     }
   };
-
   return (
     <div className="flex justify-center items-center min-h-screen bg-gray-100">
 
