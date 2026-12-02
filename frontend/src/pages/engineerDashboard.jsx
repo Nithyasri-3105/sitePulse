@@ -10,7 +10,14 @@ const navigate = useNavigate();
     useEffect(() => {
         const getdata = async () => {
             try {
-                const response = await API.get("/api/users/getclients");
+              const token = localStorage.getItem("token");
+             // console.log(token);
+                const response = await API.get("/api/users/getclients",{
+                  headers:{
+              Authorization: `Bearer ${token}`  
+            }
+                });
+                
 
                 if (response.data.success === true) {
                     setClientdata(response.data.data);
