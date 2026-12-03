@@ -29,11 +29,10 @@ function Login() {
             if (response.data.success === true) {
            localStorage.setItem("token", response.data.token)
               //  alert("Login successful");
-
-                if (response.data.user.role === "Engineer") {
+           if (response.data.user.role === "Engineer") {
                     navigate("/engineer/dashboard", {
                         state: response.data.user
-                    });
+                 });
                 }
                 else if (response.data.user.role === "Client") {
                     navigate("/client/dashboard", {
