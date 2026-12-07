@@ -5,7 +5,7 @@ import Register from "./pages/register";
 import EngineerDashboard from "./pages/engineerDashboard";
 import MyProjects from "./pages/myProjects";
 import CreateProject from "./pages/createProject";
-//import ProjectWorkspace from "./pages/projectWorkspace";
+
 import ComplaintManagement from "./pages/complaintManagement";
 import ProductPurchase from "./pages/productPurchase";
 import ClientDashboard from "./pages/clientDashboard";
@@ -24,7 +24,7 @@ function App() {
         <Route path="/engineer/dashboard" element={<EngineerDashboard />} >
         <Route path="projects" element={<MyProjects />} />
         <Route path="create-project" element={<CreateProject />} />
-       {/* <Route path="project/:id" element={<ProjectWorkspace />} />*/}
+       
         <Route path="complaints" element={<ComplaintManagement />} />
         <Route path="purchases" element={<ProductPurchase />} />  
         </Route>

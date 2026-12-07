@@ -33,4 +33,48 @@ const getclientbyId=async(req,res)=>{
         })
     }
 }
-module.exports = { getClients,getclientbyId};
+
+
+const updateclientprofile=async(req,res,next)=>{
+    try{
+        const {id,name,email}=req.body;
+        const update ={}
+
+
+        if(id===undefined){
+            return res.status(400).json({
+                success:false,
+                message:"need id to verify"
+            })
+        }
+        if(name!==undefined) update.name=name;
+        if(email!==undefined) update.email=email;
+       
+
+        if(Object.keys(update).length===0){
+            return res.status(400).json({
+                success:false,
+                message:"no valid data"
+            })
+        }
+const updatedclient=await User.findByIdAndUpdate(
+    id,
+    update,
+    {
+        new:true,
+        runValidators:true
+    }).select("-password")
+     res.status(200).json({
+        success:true,
+        message:"data fetched successfully",
+        data:updatedclient
+
+    })
+
+}
+catch(error){
+    next(error);
+}
+}
+
+module.exports = { getClients,getclientbyId,updateclientprofile};
