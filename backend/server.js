@@ -1,3 +1,6 @@
+const dns = require("dns");
+dns.setServers(["8.8.8.8"]);
+
 const express=require("express")
 const cors=require("cors")
 
@@ -14,7 +17,8 @@ const app=express()
 
 
 const allowedorigins=[
-    "http://localhost:5173"
+    "http://localhost:5173",
+    "https://site-pulse-zeta.vercel.app"
 ]
 
 const corsOptions={
