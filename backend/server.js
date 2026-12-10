@@ -11,6 +11,9 @@ dotenv.config()
 connectDB()
 const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
+const projectRoutes = require("./routes/projectRoutes");
+const complaintRoutes = require("./routes/complaintRoutes");
+const purchaseRoutes = require("./routes/purchaseRoutes");
 const errormiddleware=require("./middleware/errorhandlingmiddleware")
 const limiter = require("./middleware/ratelimitmiddleware")
 const app=express()
@@ -43,6 +46,9 @@ app.use(express.json())
 app.use(limiter)
 app.use("/api/auth",limiter, authRoutes);
 app.use("/api/users", limiter,userRoutes);
+app.use("/api/projects", projectRoutes);
+app.use("/api/complaints", complaintRoutes);
+app.use("/api/purchases", purchaseRoutes);
 app.use(errormiddleware);
 //app.get("/api/get",(req,res)=>{
   //  res.status(200).json({

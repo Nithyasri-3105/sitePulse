@@ -78,10 +78,7 @@ function ClientDashboard() {
           Complaints & Feedback
         </button>
 
-        <button onClick={() => navigate("/client/dashboard/milestones-documents")}
-          className="bg-blue-500 text-white font-semibold p-3 rounded-lg">
-          Milestones & Documents
-        </button>
+        
 
         <button onClick={() => navigate("/")}
           className="bg-red-500 text-white font-semibold p-3 rounded-lg">

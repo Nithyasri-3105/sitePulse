@@ -1,100 +1,153 @@
 
 import { useNavigate } from "react-router-dom";
-import { useForm, useWatch } from "react-hook-form";
-import { purchaseschema } from "../components/FormSchema/purchaseschema";
+import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { purchaseschema } from "../components/FormSchema/purchaseschema";
+import API from "../components/api";
 
 function ProductPurchase() {
-  const navigate = useNavigate();
+    const navigate = useNavigate();
+    const [purchases, setPurchases] = useState([]);
 
-  const {register, handleSubmit, control,formState: { errors }} = useForm({  resolver: zodResolver(purchaseschema) });
+    const {
+        register,
+        handleSubmit,
+        reset,
+        formState: { errors }
+    } = useForm({
+        resolver: zodResolver(purchaseschema)
+    });
 
-  const quantity = useWatch({ control, name: "quantity" });
-  const price = useWatch({ control, name: "price" });
+    // Get Purchases
+    const getPurchases = async () => {
+        try {
+            const token = localStorage.getItem("token");
 
-  const totalCost = Number(quantity || 0) * Number(price || 0);
+            const response = await API.get("/api/purchases/getmypurchases", {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
 
-  function onSubmit(data) {
-    console.log({ ...data, totalCost });
-    alert("Purchase Details Saved");
-  }
+            setPurchases(response.data.data);
+        }
+        catch (error) {
+            console.log(error);
+        }
+    };
 
-  return (
-     <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-xl mx-auto">
+    useEffect(() => {
+        getPurchases();
+    }, []);
 
-      <h2 className="text-3xl font-bold text-blue-700 text-center mb-6">
-        Product Purchase Tracking
-      </h2>
+    // Save Purchase
+    const onSubmit = async (data) => {
+        try {
+            const token = localStorage.getItem("token");
 
-      <form onSubmit={handleSubmit(onSubmit)}>
+            const response = await API.post(
+                "/api/purchases/createpurchase",
+                {
+                    ...data,
+                    totalCost: Number(data.quantity) * Number(data.price)
+                },
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
 
-        <label className="text-lg font-semibold">Product Name</label>
-        <input type="text" placeholder="Enter product name"
-          className="w-full border p-2 rounded mb-2"
-          {...register("productName")} />
-        <p className="text-red-500 text-sm">{errors.productName?.message}</p>
-        <br />
+            alert("Purchase saved successfully");
+            reset();
+            getPurchases();
+        }
+        catch (error) {
+            console.log(error);
+            alert(error.response?.data?.message || "Purchase saving failed");
+        }
+    };
 
-        <label className="text-lg font-semibold">Category</label>
-        <input type="text" placeholder="Enter category"
-          className="w-full border p-2 rounded mb-2"
-          {...register("category")} />
-        <p className="text-red-500 text-sm">{errors.category?.message}</p>
-        <br />
+    return (
+        <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-xl mx-auto">
 
-        <label className="text-lg font-semibold">Quantity</label>
-        <input type="number" placeholder="Enter quantity"
-          className="w-full border p-2 rounded mb-2"
-          {...register("quantity")} />
-        <p className="text-red-500 text-sm">{errors.quantity?.message}</p>
-        <br />
+            <h2 className="text-3xl font-bold text-blue-700 text-center mb-6">
+                Product Purchase Tracking
+            </h2>
 
-        <label className="text-lg font-semibold">Unit</label>
-        <input type="text" placeholder="Enter unit"
-          className="w-full border p-2 rounded mb-2"
-          {...register("unit")} />
-        <p className="text-red-500 text-sm">{errors.unit?.message}</p>
-        <br />
+            <form onSubmit={handleSubmit(onSubmit)}>
 
-        <label className="text-lg font-semibold">Price Per Unit</label>
-        <input type="number" placeholder="Enter price per unit"
-          className="w-full border p-2 rounded mb-2"
-          {...register("price")} />
-        <p className="text-red-500 text-sm">{errors.price?.message}</p>
-        <br />
+                <label>Product Name</label>
+                <input type="text" className="w-full border p-2 rounded mb-2"
+                    placeholder="Enter product name"
+                    {...register("productName")} />
+                <p className="text-red-500">{errors.productName?.message}</p>
 
-        <label className="text-lg font-semibold">Purchase Date</label>
-        <input type="date"
-          className="w-full border p-2 rounded mb-2"
-          {...register("purchaseDate")} />
-        <p className="text-red-500 text-sm">{errors.purchaseDate?.message}</p>
-        <br />
+                <label>Category</label>
+                <input type="text" className="w-full border p-2 rounded mb-2"
+                    placeholder="Enter category"
+                    {...register("category")} />
+                <p className="text-red-500">{errors.category?.message}</p>
 
-        <p className="text-xl font-bold text-blue-700 mb-4">
-          Total Cost: ₹{totalCost}
-        </p>
+                <label>Quantity</label>
+                <input type="number" className="w-full border p-2 rounded mb-2"
+                    {...register("quantity")} />
+                <p className="text-red-500">{errors.quantity?.message}</p>
 
-        <button type="submit"
-          className="w-full bg-blue-500 text-white font-semibold p-3 rounded-lg">
-          Save Purchase
-        </button>
-      </form>
+                <label>Unit</label>
+                <input type="text" className="w-full border p-2 rounded mb-2"
+                    {...register("unit")} />
+                <p className="text-red-500">{errors.unit?.message}</p>
 
-      <div className="flex justify-center gap-4 mt-4">
+                <label>Price Per Unit</label>
+                <input type="number" className="w-full border p-2 rounded mb-2"
+                    {...register("price")} />
+                <p className="text-red-500">{errors.price?.message}</p>
 
-        <button onClick={() => navigate("/engineer/dashboard/complaints")}
-          className="bg-blue-500 text-white font-semibold p-3 rounded-lg">
-          Previous
-        </button>
+                <label>Purchase Date</label>
+                <input type="date" className="w-full border p-2 rounded mb-2"
+                    {...register("purchaseDate")} />
+                <p className="text-red-500">{errors.purchaseDate?.message}</p>
 
-        <button onClick={() => navigate("/engineer/dashboard")}
-          className="bg-blue-500 text-white font-semibold p-3 rounded-lg">
-          Back to Dashboard
-        </button>
+                <button type="submit"
+                    className="w-full bg-blue-500 text-white font-semibold p-3 rounded-lg mt-4">
+                    Save Purchase
+                </button>
+            </form>
 
-      </div>
-    </div>
-  );
+            <h3 className="text-xl font-bold text-blue-700 mt-8 mb-4 text-center">
+                Saved Purchase Details
+            </h3>
+
+            {purchases.length === 0 ? (
+                <p className="text-center">No purchases saved yet.</p>
+            ) : (
+                purchases.map((purchase) => (
+                    <div key={purchase._id} className="border rounded-lg p-4 mb-4">
+                        <h4 className="font-bold text-lg">{purchase.productName}</h4>
+                        <p><b>Category:</b> {purchase.category}</p>
+                        <p><b>Quantity:</b> {purchase.quantity} {purchase.unit}</p>
+                        <p><b>Price:</b> ₹{purchase.price}</p>
+                        <p><b>Total Cost:</b> ₹{purchase.totalCost}</p>
+                        <p><b>Date:</b> {new Date(purchase.purchaseDate).toLocaleDateString("en-IN")}</p>
+                    </div>
+                ))
+            )}
+
+            <div className="flex justify-center gap-4 mt-4">
+                <button onClick={() => navigate("/engineer/dashboard/complaints")}
+                    className="bg-blue-500 text-white p-3 rounded-lg">
+                    Previous
+                </button>
+
+                <button onClick={() => navigate("/engineer/dashboard")}
+                    className="bg-blue-500 text-white p-3 rounded-lg">
+                    Back to Dashboard
+                </button>
+            </div>
+        </div>
+    );
 }
 
 export default ProductPurchase;

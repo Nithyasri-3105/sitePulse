@@ -3,17 +3,39 @@ import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { projectschema } from "../components/FormSchema/projectschema";
 import { zodResolver } from "@hookform/resolvers/zod";
+import API from "../components/api";
 
 function CreateProject() {
   const navigate = useNavigate();
 
   const {register,handleSubmit,formState: { errors } } = useForm({resolver: zodResolver(projectschema) });
 
-  function onSubmit(data) {
-    console.log(data);
-    alert("Project Created Successfully");
-    navigate("/engineer/dashboard/projects");
-  }
+  
+async function onSubmit(data) {
+    try {
+        const token = localStorage.getItem("token");
+
+        const response = await API.post(
+            "/api/projects/createproject",
+            data,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
+
+        alert("Project Created Successfully");
+
+        navigate("/engineer/dashboard/projects");
+    }
+    catch (error) {
+        console.log(error);
+
+        alert(error.response?.data?.message || "Project creation failed");
+    }
+}
+
 
   return (
     <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-xl mx-auto">
