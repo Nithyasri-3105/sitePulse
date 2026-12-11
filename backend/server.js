@@ -14,6 +14,7 @@ const userRoutes = require("./routes/userRoutes");
 const projectRoutes = require("./routes/projectRoutes");
 const complaintRoutes = require("./routes/complaintRoutes");
 const purchaseRoutes = require("./routes/purchaseRoutes");
+const budgetRoutes = require("./routes/budgetRoutes");
 const errormiddleware=require("./middleware/errorhandlingmiddleware")
 const limiter = require("./middleware/ratelimitmiddleware")
 const app=express()
@@ -49,6 +50,7 @@ app.use("/api/users", limiter,userRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/complaints", complaintRoutes);
 app.use("/api/purchases", purchaseRoutes);
+app.use("/api/budget", budgetRoutes);
 app.use(errormiddleware);
 //app.get("/api/get",(req,res)=>{
   //  res.status(200).json({

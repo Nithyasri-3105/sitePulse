@@ -1,57 +1,81 @@
+
 import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import API from "../components/api";
 
 function BudgetOverview() {
-  const navigate = useNavigate();
+    const navigate = useNavigate();
 
-  const estimatedBudget = 1000000;
-  const totalExpenses = 650000;
-  const remainingBudget = estimatedBudget - totalExpenses;
+    const [budgets, setBudgets] = useState([]);
 
-  return (
-     <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-xl mx-auto">
+    useEffect(() => {
+        const getBudget = async () => {
+            try {
+                const token = localStorage.getItem("token");
 
-      <h2 className="text-3xl font-bold text-blue-700 text-center mb-8">
-        Budget Overview
-      </h2>
+                const response = await API.get(
+                    "/api/budget/getclientbudget",
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`
+                        }
+                    }
+                );
 
-      <div className="bg-blue-50 p-5 rounded-lg mb-4">
-        <p className="text-lg font-semibold text-gray-700">
-          Estimated Budget: ₹{estimatedBudget}
-        </p>
-      </div>
+                setBudgets(response.data.data);
+            }
+            catch (error) {
+                console.log(error);
+                alert("Failed to fetch budget details");
+            }
+        };
 
-      <div className="bg-blue-50 p-5 rounded-lg mb-4">
-        <p className="text-lg font-semibold text-gray-700">
-          Total Expenses: ₹{totalExpenses}
-        </p>
-      </div>
+        getBudget();
+    }, []);
 
-      <div className="bg-blue-50 p-5 rounded-lg mb-6">
-        <p className="text-lg font-semibold text-blue-700">
-          Remaining Budget: ₹{remainingBudget}
-        </p>
-      </div>
+    return (
+        <div className="bg-white p-8 rounded-lg shadow-lg w-full">
 
-      <div className="flex justify-center gap-4 flex-wrap">
+            <h2 className="text-3xl font-bold text-blue-700 text-center mb-6">
+                Budget Overview
+            </h2>
 
-        <button onClick={() => navigate("/client/dashboard/gallery")}
-          className="bg-blue-500 text-white font-semibold p-3 rounded-lg">
-          Previous
-        </button>
+            {budgets.length === 0 ? (
+                <p className="text-center">No budget details found.</p>
+            ) : (
+                budgets.map((budget, index) => (
+                    <div key={index} className="border rounded-lg p-5 mb-5">
 
-        <button onClick={() => navigate("/client/dashboard")}
-          className="bg-blue-500 text-white font-semibold p-3 rounded-lg">
-          Dashboard
-        </button>
+                        <h3 className="text-xl font-bold text-blue-700 mb-4">
+                            {budget.projectName}
+                        </h3>
 
-        <button onClick={() => navigate("/client/dashboard/complaints")}
-          className="bg-blue-500 text-white font-semibold p-3 rounded-lg">
-          Next: Complaints
-        </button>
+                        <p className="mb-3">
+                            <b>Estimated Budget:</b> ₹{budget.estimatedBudget}
+                        </p>
 
-      </div>
-    </div>
-  );
+                        <p className="mb-3">
+                            <b>Total Expenses:</b> ₹{budget.totalExpenses}
+                        </p>
+
+                        <p className="mb-3">
+                            <b>Remaining Budget:</b> ₹{budget.remainingBudget}
+                        </p>
+
+                    </div>
+                ))
+            )}
+
+            <div className="flex justify-center mt-6">
+                <button
+                    onClick={() => navigate("/client/dashboard")}
+                    className="bg-blue-500 text-white font-semibold p-3 rounded-lg">
+                    Back to Dashboard
+                </button>
+            </div>
+
+        </div>
+    );
 }
 
 export default BudgetOverview;

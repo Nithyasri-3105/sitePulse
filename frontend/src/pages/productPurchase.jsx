@@ -8,7 +8,9 @@ import API from "../components/api";
 
 function ProductPurchase() {
     const navigate = useNavigate();
+
     const [purchases, setPurchases] = useState([]);
+    const [projects, setProjects] = useState([]);
 
     const {
         register,
@@ -18,6 +20,24 @@ function ProductPurchase() {
     } = useForm({
         resolver: zodResolver(purchaseschema)
     });
+
+    // Get Engineer Projects
+    const getProjects = async () => {
+        try {
+            const token = localStorage.getItem("token");
+
+            const response = await API.get("/api/projects/myprojects", {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            setProjects(response.data.data);
+        }
+        catch (error) {
+            console.log(error);
+        }
+    };
 
     // Get Purchases
     const getPurchases = async () => {
@@ -38,6 +58,7 @@ function ProductPurchase() {
     };
 
     useEffect(() => {
+        getProjects();
         getPurchases();
     }, []);
 
@@ -46,7 +67,7 @@ function ProductPurchase() {
         try {
             const token = localStorage.getItem("token");
 
-            const response = await API.post(
+            await API.post(
                 "/api/purchases/createpurchase",
                 {
                     ...data,
@@ -78,40 +99,75 @@ function ProductPurchase() {
 
             <form onSubmit={handleSubmit(onSubmit)}>
 
+                <label>Select Project</label>
+                <select
+                    className="w-full border p-2 rounded mb-2"
+                    {...register("projectId")}
+                >
+                    <option value="">Select Project</option>
+
+                    {projects.map((project) => (
+                        <option key={project._id} value={project._id}>
+                            {project.projectName}
+                        </option>
+                    ))}
+                </select>
+                <p className="text-red-500">{errors.projectId?.message}</p>
+
                 <label>Product Name</label>
-                <input type="text" className="w-full border p-2 rounded mb-2"
+                <input
+                    type="text"
+                    className="w-full border p-2 rounded mb-2"
                     placeholder="Enter product name"
-                    {...register("productName")} />
+                    {...register("productName")}
+                />
                 <p className="text-red-500">{errors.productName?.message}</p>
 
                 <label>Category</label>
-                <input type="text" className="w-full border p-2 rounded mb-2"
+                <input
+                    type="text"
+                    className="w-full border p-2 rounded mb-2"
                     placeholder="Enter category"
-                    {...register("category")} />
+                    {...register("category")}
+                />
                 <p className="text-red-500">{errors.category?.message}</p>
 
                 <label>Quantity</label>
-                <input type="number" className="w-full border p-2 rounded mb-2"
-                    {...register("quantity")} />
+                <input
+                    type="number"
+                    className="w-full border p-2 rounded mb-2"
+                    {...register("quantity")}
+                />
                 <p className="text-red-500">{errors.quantity?.message}</p>
 
                 <label>Unit</label>
-                <input type="text" className="w-full border p-2 rounded mb-2"
-                    {...register("unit")} />
+                <input
+                    type="text"
+                    className="w-full border p-2 rounded mb-2"
+                    {...register("unit")}
+                />
                 <p className="text-red-500">{errors.unit?.message}</p>
 
                 <label>Price Per Unit</label>
-                <input type="number" className="w-full border p-2 rounded mb-2"
-                    {...register("price")} />
+                <input
+                    type="number"
+                    className="w-full border p-2 rounded mb-2"
+                    {...register("price")}
+                />
                 <p className="text-red-500">{errors.price?.message}</p>
 
                 <label>Purchase Date</label>
-                <input type="date" className="w-full border p-2 rounded mb-2"
-                    {...register("purchaseDate")} />
+                <input
+                    type="date"
+                    className="w-full border p-2 rounded mb-2"
+                    {...register("purchaseDate")}
+                />
                 <p className="text-red-500">{errors.purchaseDate?.message}</p>
 
-                <button type="submit"
-                    className="w-full bg-blue-500 text-white font-semibold p-3 rounded-lg mt-4">
+                <button
+                    type="submit"
+                    className="w-full bg-blue-500 text-white font-semibold p-3 rounded-lg mt-4"
+                >
                     Save Purchase
                 </button>
             </form>
@@ -136,13 +192,17 @@ function ProductPurchase() {
             )}
 
             <div className="flex justify-center gap-4 mt-4">
-                <button onClick={() => navigate("/engineer/dashboard/complaints")}
-                    className="bg-blue-500 text-white p-3 rounded-lg">
+                <button
+                    onClick={() => navigate("/engineer/dashboard/complaints")}
+                    className="bg-blue-500 text-white p-3 rounded-lg"
+                >
                     Previous
                 </button>
 
-                <button onClick={() => navigate("/engineer/dashboard")}
-                    className="bg-blue-500 text-white p-3 rounded-lg">
+                <button
+                    onClick={() => navigate("/engineer/dashboard")}
+                    className="bg-blue-500 text-white p-3 rounded-lg"
+                >
                     Back to Dashboard
                 </button>
             </div>
